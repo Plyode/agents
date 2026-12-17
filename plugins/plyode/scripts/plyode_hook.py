@@ -334,8 +334,9 @@ def post_plyode(event: dict[str, Any]) -> None:
     else:
         state["answered"] = True
     if state.get("unknown"):
-        pass
-    elif tool == "get_task_context":
+        save(path, state)
+        return
+    if tool == "get_task_context":
         covered = state.setdefault("covered", [])
         for item in tool_input.get("paths") or []:
             if isinstance(item, str) and item not in covered:
@@ -396,14 +397,14 @@ def stop(event: dict[str, Any]) -> None:
     stored = str(state.get("repo", ""))
     repo_name = stored if SAFE_REPO.match(stored) else ""
     hold_the_end(
-                f"Plyode: before you finish. {observed}.\n"
-                f'1. Call `report_session` once on the Plyode MCP server (repo "{repo_name}").\n'
-                "2. Call `push_memory` ONLY if one of these happened, one fact per call, one or "
-                "two sentences naming the files, never a task summary or a secret, nothing "
-                "Plyode already served:\n"
-                f"{signals}\n"
-                "If none happened, push nothing. Then give your final answer again. If the "
-                "Plyode MCP server is not connected, say so in one line and finish."
+        f"Plyode: before you finish. {observed}.\n"
+        f'1. Call `report_session` once on the Plyode MCP server (repo "{repo_name}").\n'
+        "2. Call `push_memory` ONLY if one of these happened, one fact per call, one or "
+        "two sentences naming the files, never a task summary or a secret, nothing "
+        "Plyode already served:\n"
+        f"{signals}\n"
+        "If none happened, push nothing. Then give your final answer again. If the "
+        "Plyode MCP server is not connected, say so in one line and finish."
     )
 
 
