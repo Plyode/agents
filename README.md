@@ -9,9 +9,9 @@ This repository connects your coding agent to it, so that the agent
 
 | Agent | What you install | Status |
 |---|---|---|
-| Claude Code | A plugin: the MCP server, five local hooks, two skills | Ready |
-| Cursor | See [`agents/cursor`](agents/cursor) | See that folder |
-| Codex CLI | See [`agents/codex`](agents/codex) | See that folder |
+| Claude Code | A plugin: the MCP server, five local hooks, two skills | Ready, run end to end |
+| Codex CLI | The MCP server and four local hooks: [`agents/codex`](agents/codex) | Beta |
+| Cursor | The MCP server, local hooks and a rule: [`agents/cursor`](agents/cursor) | Beta |
 
 You need a Plyode account in an organization that has connected at least one repository.
 
@@ -54,6 +54,8 @@ to the team as unreviewed until a person confirms it in Plyode.
   your own sign-in.
 - **No content.** They read tool names and file paths. Not your code, not your prompts.
 - **No blocking.** They never deny or rewrite a tool call. Any error exits silently.
+- **Nothing from the repository is trusted.** A repository or file name that is not a plain
+  name is never quoted to the agent.
 - **Nothing outside Plyode's repositories.** Outside a git clone they say nothing. The first
   time Plyode answers that it does not know a repository, the reminders stop for it for a day.
 
