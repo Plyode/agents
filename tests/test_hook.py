@@ -46,6 +46,12 @@ class HookCase(unittest.TestCase):
         )
         return out
 
+    def answered(self, session: str = "s1") -> None:
+        self.run_hook(
+            "post-plyode",
+            {"session_id": session, "tool_name": "mcp__plyode__get_repo_context", "tool_input": {"repo": "acme/shop"}, "tool_response": {"ok": True}},
+        )
+
     def context(self, out: dict | None) -> str:
         assert out is not None
         return out["hookSpecificOutput"]["additionalContext"]
@@ -64,9 +70,27 @@ class HookCase(unittest.TestCase):
         self.assertIn('repo "acme/shop"', text)
 
     def test_a_file_is_reminded_once(self) -> None:
+        self.answered()
         self.assertIsNotNone(self.edit("src/cart.ts"))
         self.assertIsNone(self.edit("src/cart.ts"))
         self.assertIsNotNone(self.edit("src/order.ts"))
+
+    def test_one_reminder_only_while_plyode_has_not_answered(self) -> None:
+        self.assertIsNotNone(self.edit("src/cart.ts"))
+        self.assertIsNone(self.edit("src/order.ts"))
+
+    def test_stop_is_free_when_plyode_never_answered(self) -> None:
+        self.edit("src/cart.ts")
+        self.assertIsNone(self.run_hook("stop", {})[1])
+
+    def test_an_unknown_repository_refusal_arrives_as_a_tool_error(self) -> None:
+        self.edit("src/cart.ts")
+        self.run_hook(
+            "tool-failed",
+            {"tool_name": "mcp__plugin_plyode_plyode__get_repo_context", "tool_input": {"repo": "acme/shop"}, "error": 'Unknown repository "acme/shop". Connected: acme/web'},
+        )
+        self.assertIsNone(self.run_hook("stop", {})[1])
+        self.assertIsNone(self.run_hook("session-start", {"session_id": "s9"})[1])
 
     def test_no_reminder_for_a_file_the_agent_already_asked_about(self) -> None:
         self.run_hook(
@@ -84,6 +108,7 @@ class HookCase(unittest.TestCase):
         self.assertEqual(set(out["hookSpecificOutput"]), {"hookEventName", "additionalContext"})
 
     def test_reminders_are_capped_per_session(self) -> None:
+        self.answered()
         shown = sum(self.edit(f"src/f{i}.ts") is not None for i in range(40))
         self.assertEqual(shown, 25)
 
@@ -137,6 +162,7 @@ class HookCase(unittest.TestCase):
     # ---- before the session ends -------------------------------------------------------------
 
     def test_stop_holds_once_when_files_changed_and_nothing_was_reported(self) -> None:
+        self.answered()
         self.edit("src/cart.ts")
         self.run_hook("tool-failed", {"tool_name": "Bash"})
         _code, out = self.run_hook("stop", {})
@@ -197,6 +223,7 @@ class HookCase(unittest.TestCase):
     # ---- Codex CLI and Cursor ------------------------------------------------------------------
 
     def test_codex_patch_names_every_file_it_changes(self) -> None:
+        self.answered()
         patch = "*** Begin Patch\n*** Update File: src/cart.ts\n@@\n-a\n+b\n*** Add File: src/tax.ts\n+x\n*** End Patch"
         _code, out = self.run_hook("pre-edit", {"tool_name": "apply_patch", "tool_input": {"command": patch}})
         self.assertIn('paths ["src/cart.ts", "src/tax.ts"]', self.context(out))
@@ -215,6 +242,7 @@ class HookCase(unittest.TestCase):
         read = cursor("pre-edit", {"tool_name": "Read", "tool_input": {"file_path": str(self.repo / "src/cart.ts")}})
         self.assertIn("get_task_context", read["additional_context"])
         self.assertIsNone(cursor("stop", {"loop_count": 0}))  # reading is not a change
+        cursor("post-plyode", {"tool_name": "MCP:get_repo_context", "tool_input": "{}", "tool_output": "{}"})
         cursor("pre-edit", {"tool_name": "Write", "tool_input": {"file_path": str(self.repo / "src/cart.ts")}})
         cursor("post-plyode", {"tool_name": "MCP:get_task_context", "tool_input": json.dumps({"repo": "acme/shop", "paths": ["src/b.ts"]}), "tool_output": "{}"})
         self.assertIsNone(cursor("pre-edit", {"tool_name": "Read", "tool_input": {"file_path": str(self.repo / "src/b.ts")}}))

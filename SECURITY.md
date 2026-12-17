@@ -26,5 +26,4 @@ prompt, no absolute path. Files older than seven days are deleted at the next se
 
 ## Reporting a vulnerability
 
-Write to support@plyode.ai. Please do not open a public issue for a vulnerability. We answer
-within two working days.
+Write to support@plyode.ai. Please do not open a public issue for a vulnerability.

@@ -9,7 +9,7 @@ This repository connects your coding agent to it, so that the agent
 
 | Agent | What you install | Status |
 |---|---|---|
-| Claude Code | A plugin: the MCP server, five local hooks, two skills | Ready, run end to end |
+| Claude Code | A plugin: the MCP server, five local hooks, two skills | Ready |
 | Codex CLI | The MCP server and four local hooks: [`agents/codex`](agents/codex) | Beta |
 | Cursor | The MCP server, local hooks and a rule: [`agents/cursor`](agents/cursor) | Beta |
 
@@ -34,14 +34,14 @@ the whole setup. To share it with a team, add `--scope project` to both commands
 | When | What the plugin does |
 |---|---|
 | The session starts in a git clone | Tells the agent the repository's name and the three calls below. |
-| Before the first edit of a file | Reminds the agent to call `get_task_context` for that file. Once per file, 25 files per session at most. |
+| Before the first edit of a file | Reminds the agent to call `get_task_context` for that file. Once per file, 25 files per session at most, and once only while Plyode has not answered (signed out, unreachable). |
 | The agent calls Plyode | Remembers which files were covered, so it stops reminding. |
-| Before the agent finishes, if it changed files | Holds the end once and asks for `report_session`, and for `push_memory` only if the session was hard. |
+| Before the agent finishes, if it changed files and Plyode answered in this session | Holds the end once and asks for `report_session`, and for `push_memory` only if the session was hard. |
 
 `get_task_context` answers about the files asked and nothing else: the rules that apply to
 them, the lessons attached to them, and what else moves with them (callers, importers, the
 other repositories that consume the same endpoint or queue). The answer is capped in size on
-the server, so it costs a small, fixed part of the context window.
+the server: about 1,200 tokens for one file in our own test session.
 
 `push_memory` is for five situations only: the user corrected the agent, an approach failed
 before one worked, served context was wrong, a long search for something that should have been
