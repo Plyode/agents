@@ -1,0 +1,26 @@
+{
+  "description": "Plyode: context before an edit, feedback before the session ends. Local only: these hooks never open a network connection.",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/plyode_hook.py\" session-start", "timeout": 5 }] }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/plyode_hook.py\" pre-edit", "timeout": 5 }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__.*(plyode|ctxlay).*__(get_repo_context|get_task_context|report_session|push_memory)",
+        "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/plyode_hook.py\" post-plyode", "timeout": 5 }]
+      }
+    ],
+    "PostToolUseFailure": [
+      { "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/plyode_hook.py\" tool-failed", "timeout": 5 }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/plyode_hook.py\" stop", "timeout": 5 }] }
+    ]
+  }
+}

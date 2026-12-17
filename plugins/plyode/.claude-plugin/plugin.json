@@ -1,0 +1,9 @@
+{
+  "name": "plyode",
+  "version": "0.1.0",
+  "description": "Reads your team's verified context before each edit and reports what the session learned, through the Plyode MCP server.",
+  "author": { "name": "Plyode" },
+  "homepage": "https://plyode.ai",
+  "license": "Apache-2.0",
+  "keywords": ["context", "mcp", "skills", "memory", "team"]
+}

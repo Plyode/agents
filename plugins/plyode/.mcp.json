@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "plyode": {
+      "type": "http",
+      "url": "${PLYODE_MCP_URL:-https://mcp.plyode.ai/mcp/context}"
+    }
+  }
+}
